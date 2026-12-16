@@ -1,0 +1,54 @@
+{
+  "mujoco": "3.3.7",
+  "pick": {
+    "opened": false,
+    "lift_mm": 61.842,
+    "error_xy_mm": 0.402,
+    "final_xyz_mm": [
+      152.256,
+      74.262,
+      11.996
+    ],
+    "both_pads_in_air_s": 2.927,
+    "unexpected": [],
+    "loop_error_mm": 0.0197,
+    "max_tilt_deg": 0.158,
+    "warnings": 0,
+    "resting_on_table": true,
+    "max_xy_travel_mm": 148.3501
+  },
+  "open_control": {
+    "opened": true,
+    "lift_mm": 0.0,
+    "error_xy_mm": 148.169,
+    "final_xyz_mm": [
+      151.896,
+      -74.085,
+      11.996
+    ],
+    "both_pads_in_air_s": 0.0,
+    "unexpected": [],
+    "loop_error_mm": 0.0189,
+    "max_tilt_deg": 0.147,
+    "warnings": 0,
+    "resting_on_table": true,
+    "max_xy_travel_mm": 0.0
+  },
+  "low_friction": {
+    "opened": false,
+    "lift_mm": 0.0,
+    "error_xy_mm": 148.147,
+    "final_xyz_mm": [
+      151.845,
+      -74.062,
+      11.996
+    ],
+    "both_pads_in_air_s": 0.0,
+    "unexpected": [],
+    "loop_error_mm": 0.0189,
+    "max_tilt_deg": 0.147,
+    "warnings": 0,
+    "resting_on_table": true,
+    "max_xy_travel_mm": 0.0562
+  }
+}

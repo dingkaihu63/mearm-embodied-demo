@@ -1,0 +1,174 @@
+{
+  "link17": {
+    "handle": "102",
+    "hole_handles": [
+      "103",
+      "104"
+    ],
+    "faces": 404,
+    "area_mm2": 674.98,
+    "span_mm": 80.0,
+    "bounds_mm": [
+      -4.0,
+      -4.0,
+      83.985,
+      4.0
+    ]
+  },
+  "link10": {
+    "handle": "FD",
+    "hole_handles": [
+      "10B",
+      "101",
+      "FE"
+    ],
+    "faces": 712,
+    "area_mm2": 1108.94,
+    "span_mm": 80.0,
+    "bounds_mm": [
+      -7.98,
+      -7.883,
+      86.0,
+      7.924
+    ]
+  },
+  "link16": {
+    "handle": "144",
+    "hole_handles": [
+      "142",
+      "141",
+      "143"
+    ],
+    "faces": 732,
+    "area_mm2": 1030.66,
+    "span_mm": 80.0,
+    "bounds_mm": [
+      -39.1,
+      -6.037,
+      84.0,
+      6.0
+    ]
+  },
+  "link13": {
+    "handle": "79",
+    "hole_handles": [
+      "8D",
+      "8E",
+      "89"
+    ],
+    "faces": 900,
+    "area_mm2": 1149.99,
+    "span_mm": 80.0,
+    "bounds_mm": [
+      -17.373,
+      -7.904,
+      86.0,
+      7.904
+    ]
+  },
+  "parallel": {
+    "handle": "163",
+    "hole_handles": [
+      "161",
+      "162"
+    ],
+    "faces": 528,
+    "area_mm2": 777.35,
+    "span_mm": 80.0,
+    "bounds_mm": [
+      -4.0,
+      -5.997,
+      86.091,
+      5.998
+    ]
+  },
+  "platform": {
+    "handle": "7D",
+    "hole_handles": [
+      "7E",
+      "7F",
+      "80",
+      "81",
+      "82",
+      "83",
+      "84",
+      "85",
+      "13D",
+      "13E",
+      "13F",
+      "140"
+    ],
+    "faces": 1932,
+    "area_mm2": 13519.49,
+    "span_mm": null,
+    "bounds_mm": [
+      -72.05,
+      -47.5,
+      72.05,
+      47.5
+    ]
+  },
+  "finger28": {
+    "handle": "148",
+    "hole_handles": [
+      "149"
+    ],
+    "faces": 1224,
+    "area_mm2": 459.17,
+    "span_mm": null,
+    "bounds_mm": [
+      -10.784,
+      -10.772,
+      37.429,
+      10.797
+    ]
+  },
+  "finger27": {
+    "handle": "157",
+    "hole_handles": [
+      "156"
+    ],
+    "faces": 1260,
+    "area_mm2": 458.5,
+    "span_mm": null,
+    "bounds_mm": [
+      -19.172,
+      -10.362,
+      28.622,
+      10.362
+    ]
+  },
+  "crank": {
+    "handle": "10C",
+    "hole_handles": [
+      "10E",
+      "10F"
+    ],
+    "faces": 588,
+    "area_mm2": 436.79,
+    "span_mm": 35.0993,
+    "bounds_mm": [
+      -7.98,
+      -7.909,
+      39.184,
+      7.884
+    ]
+  },
+  "triangle": {
+    "handle": "14A",
+    "hole_handles": [
+      "14B",
+      "14C",
+      "14D"
+    ],
+    "faces": 900,
+    "area_mm2": 674.48,
+    "span_mm": 40.0001,
+    "bounds_mm": [
+      -6.057,
+      -6.075,
+      43.996,
+      23.924
+    ]
+  }
+}

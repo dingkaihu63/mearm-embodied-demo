@@ -1,0 +1,6 @@
+-r requirements.txt
+Pillow>=10
+imageio-ffmpeg>=0.5
+ezdxf==1.4.5
+shapely>=2.0
+mapbox-earcut>=1.0
