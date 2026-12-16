@@ -1,0 +1,182 @@
+<mujoco model="MeArm V1 | pick and place">
+  <compiler angle="degree" meshdir="meshes" autolimits="true" />
+  <option timestep="0.0005" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic" impratio="10" tolerance="1e-10" iterations="50" />
+  <statistic center=".08 0 .07" extent=".37" />
+  <visual>
+    <global offwidth="1280" offheight="960" azimuth="125" elevation="-27" />
+    <quality shadowsize="2048" offsamples="4" />
+    <headlight ambient=".34 .34 .34" diffuse=".48 .48 .48" specular=".12 .12 .12" />
+    <map znear=".01" zfar="8" />
+  </visual>
+  <default>
+    <default class="vis">
+      <geom contype="0" conaffinity="0" group="2" density="0" />
+    </default>
+    <default class="guard">
+      <geom contype="2" conaffinity="1" group="3" rgba="0 0 0 0" density="0" />
+    </default>
+    <default class="contact">
+      <geom contype="2" conaffinity="1" condim="4" friction="1.05 .0006 .0001" solref=".004 1" solimp=".96 .995 .001" priority="1" />
+    </default>
+  </default>
+  <asset>
+    <material name="blue" rgba="0.105 0.365 0.56 1" specular=".32" shininess=".4" />
+    <material name="aqua" rgba="0.045 0.65 0.645 1" specular=".32" shininess=".4" />
+    <material name="ice" rgba="0.70 0.81 0.86 1" specular=".32" shininess=".4" />
+    <material name="steel" rgba="0.46 0.55 0.63 1" specular=".32" shininess=".4" />
+    <material name="bolt" rgba="0.83 0.88 0.93 1" specular=".32" shininess=".4" />
+    <material name="motor" rgba="0.08 0.14 0.22 1" specular=".32" shininess=".4" />
+    <material name="rubber" rgba="0.055 0.08 0.105 1" specular=".32" shininess=".4" />
+    <material name="cube" rgba="1 .405 .065 1" specular=".32" shininess=".4" />
+    <mesh name="parallel" file="parallel.obj" />
+    <mesh name="link10" file="link10.obj" />
+    <mesh name="link17" file="link17.obj" />
+    <mesh name="platform" file="platform.obj" />
+    <mesh name="finger27" file="finger27.obj" />
+    <mesh name="finger28" file="finger28.obj" />
+    <texture name="grid" type="2d" builtin="checker" rgb1=".135 .18 .225" rgb2=".145 .19 .235" width="256" height="256" mark="edge" markrgb=".21 .26 .31" />
+    <material name="desk" texture="grid" texrepeat="10 10" texuniform="true" reflectance="0" specular=".03" />
+  </asset>
+  <worldbody>
+    <light pos="-.14 -.25 .5" dir=".42 .44 -1" directional="true" diffuse=".58 .57 .54" specular=".35 .35 .35" />
+    <light pos=".32 .22 .34" dir="-.5 -.36 -1" directional="true" castshadow="false" diffuse=".32 .34 .37" />
+    <camera name="overview" pos=".300 -.360 .309" xyaxes=".857 .511 0 -.258 .436 .86" fovy="33" />
+    <geom name="table" type="plane" size="0 0 .01" material="desk" solref=".004 1" />
+    <geom class="vis" type="box" pos="0.13989619382455923 -0.0920847238073541 .00006" size=".006 .00075 .00005" rgba="0.56 .7 .76 1" />
+    <geom class="vis" type="box" pos="0.13389619382455925 -0.08608472380735409 .00006" size=".00075 .006 .00005" rgba="0.56 .7 .76 1" />
+    <geom class="vis" type="box" pos="0.13989619382455923 -0.05608472380735409 .00006" size=".006 .00075 .00005" rgba="0.56 .7 .76 1" />
+    <geom class="vis" type="box" pos="0.13389619382455925 -0.062084723807354095 .00006" size=".00075 .006 .00005" rgba="0.56 .7 .76 1" />
+    <geom class="vis" type="box" pos="0.16389619382455925 -0.0920847238073541 .00006" size=".006 .00075 .00005" rgba="0.56 .7 .76 1" />
+    <geom class="vis" type="box" pos="0.16989619382455923 -0.08608472380735409 .00006" size=".00075 .006 .00005" rgba="0.56 .7 .76 1" />
+    <geom class="vis" type="box" pos="0.16389619382455925 -0.05608472380735409 .00006" size=".006 .00075 .00005" rgba="0.56 .7 .76 1" />
+    <geom class="vis" type="box" pos="0.16989619382455923 -0.062084723807354095 .00006" size=".00075 .006 .00005" rgba="0.56 .7 .76 1" />
+    <geom class="vis" type="box" pos="0.13989619382455923 0.05608472380735409 .00006" size=".006 .00075 .00005" rgba=".18 .84 .58 1" />
+    <geom class="vis" type="box" pos="0.13389619382455925 0.062084723807354095 .00006" size=".00075 .006 .00005" rgba=".18 .84 .58 1" />
+    <geom class="vis" type="box" pos="0.13989619382455923 0.0920847238073541 .00006" size=".006 .00075 .00005" rgba=".18 .84 .58 1" />
+    <geom class="vis" type="box" pos="0.13389619382455925 0.08608472380735409 .00006" size=".00075 .006 .00005" rgba=".18 .84 .58 1" />
+    <geom class="vis" type="box" pos="0.16389619382455925 0.05608472380735409 .00006" size=".006 .00075 .00005" rgba=".18 .84 .58 1" />
+    <geom class="vis" type="box" pos="0.16989619382455923 0.062084723807354095 .00006" size=".00075 .006 .00005" rgba=".18 .84 .58 1" />
+    <geom class="vis" type="box" pos="0.16389619382455925 0.0920847238073541 .00006" size=".006 .00075 .00005" rgba=".18 .84 .58 1" />
+    <geom class="vis" type="box" pos="0.16989619382455923 0.08608472380735409 .00006" size=".00075 .006 .00005" rgba=".18 .84 .58 1" />
+    <geom class="vis" type="mesh" mesh="platform" pos="0 0 0.005" euler="0 0 0" material="ice" />
+    <geom class="vis" type="cylinder" size=".035 .006" pos="0 0 .0125" material="motor" />
+    <geom class="guard" type="box" name="base" pos="0 0 .005" size=".07205 .0475 .0015" />
+    <geom class="vis" type="cylinder" pos="-0.062 -0.038 .002" size=".006 .002" material="rubber" />
+    <geom class="vis" type="cylinder" pos="-0.062 -0.038 .007" size=".003 .001" material="bolt" />
+    <geom class="vis" type="cylinder" pos="-0.062 0.038 .002" size=".006 .002" material="rubber" />
+    <geom class="vis" type="cylinder" pos="-0.062 0.038 .007" size=".003 .001" material="bolt" />
+    <geom class="vis" type="cylinder" pos="0.062 -0.038 .002" size=".006 .002" material="rubber" />
+    <geom class="vis" type="cylinder" pos="0.062 -0.038 .007" size=".003 .001" material="bolt" />
+    <geom class="vis" type="cylinder" pos="0.062 0.038 .002" size=".006 .002" material="rubber" />
+    <geom class="vis" type="cylinder" pos="0.062 0.038 .007" size=".003 .001" material="bolt" />
+    <body name="turntable" pos="0 0 .067" axisangle="0 0 1 -26">
+      <inertial pos="0 0 -.022" mass="0.072" diaginertia=".00004 .00004 .00004" />
+      <joint name="yaw" axis="0 0 1" range="-75 75" damping=".014" armature=".0003" ref="-26" />
+      <geom class="vis" type="cylinder" size=".042 .003" pos="0 0 -.045" material="blue" />
+      <geom class="vis" type="box" pos="0 -0.024 -0.022" size="0.015 0.0015 0.027" material="aqua" />
+      <geom class="vis" type="box" pos="0 -0.015 -0.019" size="0.0115 0.007 0.014" material="motor" />
+      <geom class="vis" type="box" pos="0 -0.015 -0.006" size="0.012 0.007 0.002" material="ice" />
+      <geom class="vis" type="box" pos="0 0.024 -0.022" size="0.015 0.0015 0.027" material="aqua" />
+      <geom class="vis" type="box" pos="0 0.015 -0.019" size="0.0115 0.007 0.014" material="motor" />
+      <geom class="vis" type="box" pos="0 0.015 -0.006" size="0.012 0.007 0.002" material="ice" />
+      <geom class="vis" type="cylinder" pos="0 0 0" size="0.004 0.027" euler="90 0 0" material="steel" />
+      <geom class="vis" type="cylinder" pos="0 -0.027 0" size="0.00608 .0013" euler="90 0 0" material="bolt" />
+      <geom class="vis" type="cylinder" pos="0 0.027 0" size="0.00608 .0013" euler="90 0 0" material="bolt" />
+      <geom class="vis" type="cylinder" pos="0 0 -0.016" size="0.003 0.027" euler="90 0 0" material="steel" />
+      <geom class="vis" type="cylinder" pos="0 -0.027 -0.016" size="0.00456 .0013" euler="90 0 0" material="bolt" />
+      <geom class="vis" type="cylinder" pos="0 0.027 -0.016" size="0.00456 .0013" euler="90 0 0" material="bolt" />
+      <body name="upper" pos="0 0 0" axisangle="0 -1 0 57.98208122507436">
+        <inertial pos=".04 0 0" mass="0.016" diaginertia=".000006 .000010 .000015" />
+        <joint name="shoulder" axis="0 -1 0" range="8 77" damping="0.009" armature="0.00018" ref="57.98208122507436" />
+        <geom class="vis" type="mesh" mesh="link17" pos="0 -0.018 0" euler="90 0 0" material="aqua" />
+        <geom class="vis" type="mesh" mesh="link17" pos="0 0.018 0" euler="90 0 0" material="aqua" />
+        <geom class="guard" type="box" name="upper_guard" pos=".04 0 0" size=".04 .019 .004" />
+        <body name="elbow" pos=".08 0 0" axisangle="0 -1 0 -57.98208122507436">
+          <inertial pos="0 0 0" mass="0.01" diaginertia=".000002 .000002 .000002" />
+          <joint name="counter" axis="0 -1 0" range="-90 2" damping="0.00015" armature="1e-06" ref="-57.98208122507436" />
+          <geom class="vis" type="box" pos="0 0 0" size="0.005 0.006 0.0205" material="ice" />
+          <geom class="vis" type="cylinder" pos="0 0 0" size="0.003 0.021" euler="90 0 0" material="steel" />
+          <geom class="vis" type="cylinder" pos="0 -0.021 0" size="0.00456 .0013" euler="90 0 0" material="bolt" />
+          <geom class="vis" type="cylinder" pos="0 0.021 0" size="0.00456 .0013" euler="90 0 0" material="bolt" />
+          <geom class="vis" type="cylinder" pos="0 0 -0.016" size="0.003 0.021" euler="90 0 0" material="steel" />
+          <geom class="vis" type="cylinder" pos="0 -0.021 -0.016" size="0.00456 .0013" euler="90 0 0" material="bolt" />
+          <geom class="vis" type="cylinder" pos="0 0.021 -0.016" size="0.00456 .0013" euler="90 0 0" material="bolt" />
+          <geom class="vis" type="cylinder" pos="0 0 0.016" size="0.003 0.017" euler="90 0 0" material="steel" />
+          <geom class="vis" type="cylinder" pos="0 -0.017 0.016" size="0.00456 .0013" euler="90 0 0" material="bolt" />
+          <geom class="vis" type="cylinder" pos="0 0.017 0.016" size="0.00456 .0013" euler="90 0 0" material="bolt" />
+          <site name="e_bottom" pos="0 0 -.016" size=".001" rgba="1 1 1 0" />
+          <body name="forearm" pos="0 0 0" axisangle="0 -1 0 -38.52692412227116">
+            <inertial pos=".04 0 0" mass="0.014" diaginertia=".0000035 .000009 .000012" />
+            <joint name="fore" axis="0 -1 0" range="-82 -14" damping="0.009" armature="0.00018" ref="-38.52692412227116" />
+            <geom class="vis" type="mesh" mesh="link10" pos="0 -0.013 0" euler="90 0 0" material="blue" />
+            <geom class="vis" type="mesh" mesh="link10" pos="0 0.013 0" euler="90 0 0" material="blue" />
+            <geom class="guard" type="box" name="fore_guard" pos=".04 0 0" size=".04 .0145 .004" />
+            <body name="wrist" pos=".08 0 0" axisangle="0 -1 0 38.52692412227116">
+              <inertial pos=".018 0 .006" mass="0.029" diaginertia=".000011 .000014 .000014" />
+              <joint name="level" axis="0 -1 0" range="5 98" damping="0.00015" armature="1e-06" ref="38.52692412227116" />
+              <site name="w_top" pos="0 0 .016" size=".001" rgba="1 1 1 0" />
+              <geom class="vis" type="box" pos="0 0 0.008" size="0.005 0.006 0.012" material="ice" />
+              <geom class="vis" type="cylinder" pos="0 0 0" size="0.003 0.017" euler="90 0 0" material="steel" />
+              <geom class="vis" type="cylinder" pos="0 -0.017 0" size="0.00456 .0013" euler="90 0 0" material="bolt" />
+              <geom class="vis" type="cylinder" pos="0 0.017 0" size="0.00456 .0013" euler="90 0 0" material="bolt" />
+              <geom class="vis" type="cylinder" pos="0 0 0.016" size="0.003 0.017" euler="90 0 0" material="steel" />
+              <geom class="vis" type="cylinder" pos="0 -0.017 0.016" size="0.00456 .0013" euler="90 0 0" material="bolt" />
+              <geom class="vis" type="cylinder" pos="0 0.017 0.016" size="0.00456 .0013" euler="90 0 0" material="bolt" />
+              <geom class="vis" type="box" pos="0.017 0 0.0045" size="0.021 0.0205 0.0015" material="blue" />
+              <geom class="vis" type="box" pos="0.024 -0.0092 0.015" size="0.011 0.006 0.009" material="motor" />
+              <geom class="vis" type="box" pos="0.024 -0.0092 0.025" size="0.012 0.0065 0.001" material="aqua" />
+              <geom class="vis" type="cylinder" pos=".030 -.0092 .027" size=".005 .0016" material="bolt" />
+              <geom class="guard" type="box" name="palm" pos=".017 0 .008" size=".021 .0205 .006" />
+              <site name="tcp" pos=".064 0 -.01" size=".001" rgba="1 1 1 0" />
+              <body name="finger_left" pos=".030 0.0092 0" axisangle="0 0 1 39.13301740743523">
+                <inertial pos=".017 0 -.004" mass="0.005" diaginertia=".00000035 .0000014 .0000014" />
+                <joint name="left" type="hinge" axis="0 0 1" range="17 44" damping=".002" armature=".000022" ref="39.13301740743523" />
+                <geom class="vis" type="mesh" mesh="finger28" pos="0 0 -0.0005" euler="180 0 0" material="aqua" />
+                <geom name="pad_left" type="box" size=".009 .0025 .008" pos="0.03289246067608955 -0.009218244446308794 -.010" euler="0 0 -21.199438419840458" material="rubber" class="contact" />
+                <geom class="vis" type="box" pos="0.032 -0.0066 -0.002" size="0.004 0.0028 0.0015" material="steel" />
+                <geom class="vis" type="cylinder" pos="0 0 .0025" size=".00155 .006" material="steel" />
+                <geom class="vis" type="cylinder" pos="0 0 .0076" size=".003 .0015" material="bolt" />
+              </body>
+              <body name="finger_right" pos=".030 -0.0092 0" axisangle="0 0 -1 39.13301740743523">
+                <inertial pos=".017 0 -.004" mass="0.005" diaginertia=".00000035 .0000014 .0000014" />
+                <joint name="right" type="hinge" axis="0 0 -1" range="17 44" damping=".002" armature=".000022" ref="39.13301740743523" />
+                <geom class="vis" type="mesh" mesh="finger27" pos="0.0088 0 -0.0005" euler="180 0 0" material="aqua" />
+                <geom name="pad_right" type="box" size=".009 .0025 .008" pos="0.03289246067608955 0.009218244446308794 -.010" euler="0 0 21.199438419840458" material="rubber" class="contact" />
+                <geom class="vis" type="box" pos="0.032 0.0066 -0.002" size="0.004 0.0028 0.0015" material="steel" />
+                <geom class="vis" type="cylinder" pos="0 0 .0025" size=".00155 .006" material="steel" />
+                <geom class="vis" type="cylinder" pos="0 0 .0076" size=".003 .0015" material="bolt" />
+              </body>
+            </body>
+          </body>
+          <body name="fore_parallel" pos="0 0 .016" axisangle="0 -1 0 -38.52692412227116">
+            <inertial pos=".04 0 0" mass="0.006" diaginertia=".000001 .000004 .000004" />
+            <joint name="follow_fore" axis="0 -1 0" range="-91 -5" damping="0.00015" armature="1e-06" ref="-38.52692412227116" />
+            <geom class="vis" type="mesh" mesh="parallel" pos="0 -0.008 0" euler="90 0 0" material="aqua" />
+            <site name="fore_end" pos=".08 0 0" size=".001" rgba="1 1 1 0" />
+          </body>
+        </body>
+      </body>
+      <body name="upper_parallel" pos="0 0 -.016" axisangle="0 -1 0 57.98208122507436">
+        <inertial pos=".04 0 0" mass="0.006" diaginertia=".000001 .000004 .000004" />
+        <joint name="follow_upper" axis="0 -1 0" range="0 85" damping="0.00015" armature="1e-06" ref="57.98208122507436" />
+        <geom class="vis" type="mesh" mesh="parallel" pos="0 0.012 0" euler="90 0 0" material="blue" />
+        <site name="upper_end" pos=".08 0 0" size=".001" rgba="1 1 1 0" />
+      </body>
+    </body>
+    <body name="block" pos="0.15189619382455924 -0.07408472380735409 .01201" euler="0 0 -26">
+      <freejoint name="free_block" />
+      <geom name="cube" type="box" size=".01 .01 .012" mass=".008" material="cube" friction=".7 .0005 .0001" solref=".004 1" />
+    </body>
+  </worldbody>
+  <equality>
+    <joint name="jaw_gears" joint1="left" joint2="right" polycoef="0 1 0 0 0" solref=".002 1" solimp=".99 .999 .001" />
+    <connect name="elbow_loop" site1="upper_end" site2="e_bottom" solref=".002 1" solimp=".98 .999 .001" />
+    <connect name="wrist_loop" site1="fore_end" site2="w_top" solref=".002 1" solimp=".98 .999 .001" />
+  </equality>
+  <actuator>
+    <position name="yaw_drive" joint="yaw" kp="7" kv="0.155" forcerange="-0.16 0.16" ctrlrange="-1.30 1.30" />
+    <position name="shoulder_drive" joint="shoulder" kp="9" kv="0.14" forcerange="-0.18 0.18" ctrlrange=".14 1.34" />
+    <position name="fore_drive" joint="fore" kp="7" kv="0.082" forcerange="-0.18 0.18" ctrlrange="-1.43 -.245" />
+    <position name="right_drive" joint="right" kp="1.4" kv="0.019" forcerange="-0.09 0.09" ctrlrange=".3 .76" />
+  </actuator>
+</mujoco>
