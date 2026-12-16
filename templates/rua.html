@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeArm RUA — 研究控制台</title>
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#111823; --panel2:#0e141d; --line:#1e2a38;
+    --text:#e7eef6; --muted:#8595a8; --faint:#5b6b7d;
+    --cyan:#4cc2ff; --green:#3ddc97; --amber:#ffb454; --red:#ff4d5e; --violet:#b48cff;
+    --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text); font-family:var(--sans);
+    display:flex; flex-direction:column; overflow:hidden; font-size:13px;
+  }
+  button{font-family:inherit; cursor:pointer}
+  button:disabled{opacity:.38; cursor:not-allowed}
+
+  /* ── 顶栏 ─────────────────────────────────────────────── */
+  header.topbar{
+    height:58px; flex:0 0 58px; display:flex; align-items:center; gap:14px;
+    padding:0 14px; background:linear-gradient(180deg,#111a26,#0c131c);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex; align-items:center; gap:10px; min-width:250px}
+  .brand .mark{
+    width:34px; height:34px; border-radius:8px; display:grid; place-items:center;
+    background:linear-gradient(135deg,#17384f,#0f2233); border:1px solid #2b5875;
+    font-family:var(--mono); font-weight:800; font-size:11px; letter-spacing:.5px; color:var(--cyan);
+  }
+  .brand h1{font-size:14px; margin:0; letter-spacing:.2px}
+  .brand small{display:block; color:var(--muted); font-size:10.5px; margin-top:2px; letter-spacing:.2px}
+  .chips{display:flex; gap:6px; flex-wrap:wrap; align-items:center; min-width:0}
+  .chip{
+    font-size:11px; padding:3px 8px; border-radius:999px; border:1px solid var(--line);
+    background:#0c131c; color:var(--muted); white-space:nowrap; font-family:var(--mono);
+    max-width:260px; overflow:hidden; text-overflow:ellipsis;
+  }
+  .chip.ok{color:var(--green); border-color:#1f4b3b}
+  .chip.warn{color:var(--amber); border-color:#4d3d1f}
+  .chip.err{color:var(--red); border-color:#4e2630}
+  .top-actions{margin-left:auto; display:flex; align-items:center; gap:8px}
+
+  .seg{display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#0c131c}
+  .seg button{
+    border:0; background:transparent; color:var(--muted); padding:7px 11px; font-size:12px;
+    transition:.15s;
+  }
+  .seg button + button{border-left:1px solid var(--line)}
+  .seg button.on{background:#17324a; color:var(--cyan); font-weight:600}
+  .seg.small button{padding:5px 9px; font-size:11px}
+
+  .btn{
+    border:1px solid var(--line); background:#131d2a; color:var(--text);
+    padding:8px 11px; border-radius:8px; font-size:12px; transition:.15s; white-space:nowrap;
+  }
+  .btn:hover:not(:disabled){border-color:#2f4d68; background:#172536}
+  .btn.primary{background:#123a55; border-color:#2b6f97; color:#dff3ff; font-weight:600}
+  .btn.primary:hover:not(:disabled){background:#16486a}
+  .btn.ok{background:#123326; border-color:#23704f; color:#c9f7e3; font-weight:600}
+  .btn.danger-ghost{background:#2a1418; border-color:#5a2732; color:#ff9aa4}
+  .btn.estop{
+    background:linear-gradient(180deg,#e52f43,#b81f31); border:1px solid #ff7180;
+    color:#fff; font-weight:800; letter-spacing:.6px; padding:10px 16px; border-radius:9px;
+    box-shadow:0 0 0 1px rgba(255,77,94,.25), 0 4px 18px rgba(229,47,67,.25);
+  }
+  .btn.estop:hover{background:linear-gradient(180deg,#ff4357,#c92438)}
+  .btn.home{background:#123326; border-color:#23704f; color:#c9f7e3; font-weight:700; padding:10px 13px}
+
+  /* ── 主体三栏 ─────────────────────────────────────────── */
+  main{
+    flex:1 1 auto; min-height:0; display:grid;
+    grid-template-columns:minmax(430px, 1.02fr) minmax(430px, 1fr);
+    gap:12px; padding:12px;
+  }
+  .col{min-height:0; display:flex; flex-direction:column; gap:12px}
+  .panel{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    display:flex; flex-direction:column; min-height:0; overflow:hidden;
+  }
+  .panel-h{
+    flex:0 0 auto; display:flex; align-items:center; gap:8px; padding:9px 12px;
+    border-bottom:1px solid var(--line); font-size:12px; font-weight:600; letter-spacing:.3px;
+    background:linear-gradient(180deg,#131c29,#101720);
+  }
+  .panel-h .sub{color:var(--faint); font-weight:400; font-size:11px}
+  .panel-h .right{margin-left:auto; display:flex; gap:6px; align-items:center}
+
+  /* 视觉区 */
+  .video-panel{flex:1 1 auto}
+  .video-wrap{position:relative; flex:1 1 auto; min-height:180px; background:#05080c; display:flex; align-items:center; justify-content:center; overflow:hidden}
+  .video-wrap img{width:100%; height:100%; object-fit:contain; display:block}
+  .video-badge{
+    position:absolute; left:10px; bottom:10px; z-index:2; font-family:var(--mono); font-size:11px;
+    padding:4px 9px; border-radius:6px; background:rgba(8,12,18,.82); border:1px solid var(--line);
+    display:flex; align-items:center; gap:6px;
+  }
+  .dot{width:7px; height:7px; border-radius:50%; display:inline-block; background:var(--muted)}
+  .dot.ok{background:var(--green); box-shadow:0 0 8px rgba(61,220,151,.6)}
+  .dot.warn{background:var(--amber)}
+  .dot.err{background:var(--red)}
+
+  /* 关节仪表盘 */
+  .joints-panel{flex:0 0 auto}
+  .joints-body{padding:10px 12px 12px; display:flex; flex-direction:column; gap:9px}
+  .joint-row{display:grid; grid-template-columns:70px 1fr 62px 190px; align-items:center; gap:10px}
+  .joint-name{font-size:12px; font-weight:600}
+  .joint-name small{display:block; color:var(--faint); font-family:var(--mono); font-weight:400; font-size:10px}
+  .bar{position:relative; height:12px; border-radius:6px; background:#0a1018; border:1px solid #1b2836; overflow:hidden}
+  .bar .safe{position:absolute; top:0; bottom:0; background:rgba(76,194,255,.09); border-left:1px dashed rgba(76,194,255,.35); border-right:1px dashed rgba(76,194,255,.35)}
+  .bar .fill{position:absolute; top:0; bottom:0; left:0; border-radius:6px 0 0 6px; opacity:.55}
+  .bar .marker{position:absolute; top:-1px; bottom:-1px; width:3px; border-radius:2px; background:#fff; box-shadow:0 0 6px rgba(255,255,255,.5)}
+  .joint-val{font-family:var(--mono); font-size:13px; font-weight:700; text-align:right}
+  .joint-ctrls{display:flex; gap:4px; justify-content:flex-end}
+  .jbtn{
+    border:1px solid var(--line); background:#0f1824; color:var(--muted); border-radius:6px;
+    padding:4px 7px; font-family:var(--mono); font-size:11px; transition:.12s;
+  }
+  .jbtn:hover:not(:disabled){color:var(--text); border-color:#32536f; background:#152334}
+  .footline{display:flex; flex-wrap:wrap; gap:6px; padding-top:4px; border-top:1px dashed #1a2634; margin-top:2px}
+  .mini-chip{font-size:10.5px; color:var(--muted); border:1px solid var(--line); border-radius:5px; padding:2px 7px; font-family:var(--mono)}
+  .mini-chip.ok{color:var(--green)} .mini-chip.warn{color:var(--amber)} .mini-chip.err{color:var(--red)}
+
+  /* 右栏时间轴 */
+  .timeline-panel{flex:1 1 auto; min-height:0}
+  .timeline{flex:1 1 auto; min-height:0; overflow-y:auto; padding:10px 12px 14px; display:flex; flex-direction:column; gap:10px}
+  .timeline::-webkit-scrollbar{width:8px}
+  .timeline::-webkit-scrollbar-thumb{background:#1d2a39; border-radius:4px}
+  .empty{color:var(--faint); text-align:center; padding:28px 12px; line-height:1.8; font-size:12px}
+  .empty code{color:var(--muted); font-family:var(--mono); background:#0c141e; padding:1px 5px; border-radius:4px}
+
+  .card{
+    border:1px solid var(--line); background:var(--panel2); border-radius:9px; padding:9px 10px;
+    display:flex; flex-direction:column; gap:7px;
+  }
+  .card.pending{border-color:#2b6f97; box-shadow:0 0 0 1px rgba(76,194,255,.15) inset; background:#0e1925}
+  .card.rejected{opacity:.78; border-style:dashed}
+  .card.system{border-color:#2a3342; background:#0d1219}
+  .card-head{display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+  .step-tag{font-family:var(--mono); font-size:10.5px; font-weight:700; color:var(--cyan); border:1px solid #234156; background:#0d1c29; border-radius:5px; padding:1px 6px}
+  .pill{font-size:10px; font-family:var(--mono); border-radius:999px; padding:1px 7px; border:1px solid var(--line); color:var(--muted)}
+  .pill.executed,.pill.finished{color:var(--green); border-color:#1f4b3b; background:#0d2119}
+  .pill.clamped{color:var(--amber); border-color:#4d3d1f; background:#211a0c}
+  .pill.blocked,.pill.error,.pill.estop{color:var(--red); border-color:#4e2630; background:#210d11}
+  .pill.awaiting_approval{color:var(--cyan); border-color:#2b6f97; background:#0d1c29}
+  .pill.rejected,.pill.aborted{color:var(--muted); border-color:#2a3342}
+  .card-meta{margin-left:auto; font-family:var(--mono); font-size:10.5px; color:var(--faint); white-space:nowrap}
+  .kv{display:grid; grid-template-columns:52px 1fr; gap:4px 8px; font-size:12px; line-height:1.55}
+  .kv .k{color:var(--faint); font-size:11px}
+  .kv .v{color:#cfdae6; word-break:break-word}
+  .action-line{
+    font-family:var(--mono); font-size:11px; background:#0a111a; border:1px solid #182330;
+    border-radius:6px; padding:6px 8px; line-height:1.55; word-break:break-word;
+  }
+  .action-line .req{color:#cfe3f5}
+  .action-line .exec{color:var(--green); margin-top:2px}
+  .action-line .warn{color:var(--amber); margin-top:2px}
+  .action-line .bad{color:var(--red); margin-top:2px}
+  .card-foot{display:flex; flex-wrap:wrap; gap:5px; align-items:center}
+  .badge{font-family:var(--mono); font-size:10px; padding:1px 6px; border-radius:4px; border:1px solid var(--line); color:var(--muted)}
+  .badge.ok{color:var(--green); border-color:#1f4b3b}
+  .badge.warn{color:var(--amber); border-color:#4d3d1f}
+  .badge.bad{color:var(--red); border-color:#4e2630}
+  .approval-row{display:flex; gap:8px; margin-top:2px}
+  .approval-row .btn{flex:1; padding:9px}
+  .sys-title{font-weight:700; font-size:12px}
+  .sys-msg{color:var(--muted); font-size:12px; line-height:1.6}
+
+  /* ── 底栏 ─────────────────────────────────────────────── */
+  footer.bottombar{
+    flex:0 0 auto; display:flex; align-items:center; gap:10px; padding:9px 14px;
+    background:linear-gradient(0deg,#0d141d,#111a25); border-top:1px solid var(--line);
+  }
+  .task-label{font-size:11px; color:var(--muted); white-space:nowrap; letter-spacing:.3px}
+  .task-input{
+    flex:1 1 auto; min-width:180px; background:#0a1119; border:1px solid #223349; border-radius:8px;
+    color:var(--text); padding:9px 11px; font-size:13px; outline:none;
+  }
+  .task-input:focus{border-color:#3d7ea8; box-shadow:0 0 0 2px rgba(76,194,255,.12)}
+  .num-input{
+    width:64px; background:#0a1119; border:1px solid #223349; border-radius:8px; color:var(--text);
+    padding:9px 8px; font-family:var(--mono); font-size:12px; text-align:center; outline:none;
+  }
+  .status-line{
+    flex:0 0 auto; font-size:11.5px; color:var(--muted); max-width:330px; overflow:hidden;
+    text-overflow:ellipsis; white-space:nowrap;
+  }
+  .status-line.ok{color:var(--green)} .status-line.bad{color:var(--red)} .status-line.warn{color:var(--amber)}
+
+  /* ── 经验本抽屉 ───────────────────────────────────────── */
+  .drawer-backdrop{
+    position:fixed; inset:0; background:rgba(2,6,10,.62); z-index:40; opacity:0; pointer-events:none; transition:.18s;
+  }
+  .drawer-backdrop.open{opacity:1; pointer-events:auto}
+  .drawer{
+    position:fixed; top:0; right:0; bottom:0; width:min(460px, 94vw); z-index:50;
+    background:#0e151f; border-left:1px solid #223349; transform:translateX(102%);
+    transition:transform .2s ease; display:flex; flex-direction:column;
+  }
+  .drawer.open{transform:translateX(0)}
+  .drawer-h{padding:14px 16px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:8px}
+  .drawer-h h2{margin:0; font-size:14px}
+  .drawer-h small{display:block; color:var(--faint); font-size:10.5px; font-weight:400; margin-top:2px}
+  .drawer-body{flex:1; overflow-y:auto; padding:12px 14px; display:flex; flex-direction:column; gap:8px}
+  .drawer-note{font-size:11px; color:var(--muted); line-height:1.7; background:#0b121b; border:1px dashed #1e2c3d; border-radius:7px; padding:8px 10px}
+  .lesson-row{display:flex; gap:6px; align-items:flex-start}
+  .lesson-row textarea{
+    flex:1; min-height:46px; resize:vertical; background:#0a1119; color:var(--text);
+    border:1px solid #1e2d3f; border-radius:7px; padding:7px 8px; font-size:12px; line-height:1.5; outline:none;
+  }
+  .lesson-row textarea:focus{border-color:#3d7ea8}
+  .lesson-del{border:1px solid #4e2630; background:#210d11; color:#ff9aa4; border-radius:6px; padding:4px 7px; font-size:11px; height:fit-content}
+  .lesson-meta{font-size:10px; color:var(--faint); font-family:var(--mono); margin-top:-3px}
+  .drawer-f{padding:10px 14px; border-top:1px solid var(--line); display:flex; gap:8px; flex-wrap:wrap}
+
+  @media (max-width: 980px){
+    body{overflow:auto}
+    main{grid-template-columns:1fr; height:auto}
+    .joint-row{grid-template-columns:64px 1fr 56px 170px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ 顶栏 ══════════════════════════════════════════════════════════ -->
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">RUA</div>
+    <div>
+      <h1>MeArm Robot-Use Agent</h1>
+      <small>Safe Harness · Single VLM · Observe → Reason → Act → Verify</small>
+    </div>
+  </div>
+  <div class="chips">
+    <span class="chip" id="chipModel" title="VLM 模型">model …</span>
+    <span class="chip" id="chipSerial" title="串口状态">serial …</span>
+    <span class="chip" id="chipEstop" title="急停状态">e-stop ok</span>
+  </div>
+  <div class="top-actions">
+    <div class="seg" id="modeSeg" title="运行模式">
+      <button data-mode="step" class="on">单步审批 Step</button>
+      <button data-mode="auto">全自动 Auto</button>
+    </div>
+    <button class="btn home" id="btnHome" title="安全回零 (解除急停锁存)">⌂ HOME</button>
+    <button class="btn estop" id="btnEstop" title="急停: 立即中断并回零">■ E-STOP</button>
+  </div>
+</header>
+
+<!-- ══ 主体 ══════════════════════════════════════════════════════════ -->
+<main>
+  <!-- 左：视觉 + 本体 -->
+  <section class="col">
+    <div class="panel video-panel">
+      <div class="panel-h">
+        <span>视觉观测</span>
+        <span class="sub">单路 · 网格 A1–F4 · 关节 HUD</span>
+        <div class="right">
+          <div class="seg small" id="streamSeg">
+            <button data-stream="overlay" class="on">网格叠加</button>
+            <button data-stream="raw">原始画面</button>
+          </div>
+        </div>
+      </div>
+      <div class="video-wrap">
+        <img id="stream" alt="camera stream" src="/video/overlay">
+        <div class="video-badge" id="stabilityBadge"><span class="dot ok"></span><span>STABLE · 已静止可采样</span></div>
+      </div>
+    </div>
+
+    <div class="panel joints-panel">
+      <div class="panel-h">
+        <span>四关节安全仪表盘</span>
+        <span class="sub">固件 0–180° · 夹爪 0–90° · 两端红区为软限位禁区</span>
+        <div class="right"><span class="mini-chip" id="chipJointMode">安全步进</span></div>
+      </div>
+      <div class="joints-body" id="jointsBody"><!-- JS 渲染 --></div>
+    </div>
+  </section>
+
+  <!-- 右：思维链 + 物理回执流 -->
+  <section class="col">
+    <div class="panel timeline-panel">
+      <div class="panel-h">
+        <span>RUA 思维链 · 物理回执流</span>
+        <span class="sub" id="timelineSub">等待任务</span>
+        <div class="right">
+          <button class="btn" id="btnDrawer" style="padding:5px 9px;font-size:11px">🧠 物理反思经验本 <span id="reflCount">0</span></button>
+        </div>
+      </div>
+      <div class="timeline" id="timeline">
+        <div class="empty">
+          还没有轨迹。<br>
+          在下方输入自然语言任务并点击「开始任务」；<br>
+          或在左侧关节面板用 <code>±5 / ±15</code> 手动微调验证安全底座（第一阶段）。<br>
+          <span style="color:#4a5a6c">单步审批模式下，每一步都会先在这里预览，批准后机械臂才会动作。</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ══ 底栏 ══════════════════════════════════════════════════════════ -->
+<footer class="bottombar">
+  <span class="task-label">任务</span>
+  <input class="task-input" id="taskInput" type="text" value="{{ default_task }}"
+         placeholder="例：把桌面上的橡皮推到网格 B3 区域 / 夹起离镜头最近的物体"
+         autocomplete="off">
+  <span class="task-label">最大步数</span>
+  <input class="num-input" id="maxSteps" type="number" min="1" max="20" value="8">
+  <button class="btn primary" id="btnStart">▶ 开始任务</button>
+  <button class="btn danger-ghost" id="btnStop" disabled>⏹ 停止</button>
+  <span class="status-line" id="statusLine">空闲</span>
+  <button class="btn" id="btnExport" title="导出本次任务图文数据为 JSON">⬇ 导出轨迹</button>
+</footer>
+
+<!-- ══ 经验本抽屉 ═══════════════════════════════════════════════════ -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-h">
+    <div style="flex:1">
+      <h2>🧠 物理反思经验本</h2>
+      <small id="drawerPath">memory/rua_reflections.json</small>
+    </div>
+    <button class="btn" id="btnDrawerClose">关闭</button>
+  </div>
+  <div class="drawer-body">
+    <div class="drawer-note">
+      只沉淀这台机械臂的「物理脾气」：虚位、卡顿、抓取失败模式、网格与转向的对应关系等。<br>
+      每次任务结束/失败后，VLM 会自动提炼 1–2 条追加到这里，并在下一次任务开始时注入系统提示。
+      你也可以手动编辑、增删。
+    </div>
+    <div id="lessonsBox" style="display:flex;flex-direction:column;gap:8px"></div>
+    <button class="btn" id="btnAddLesson">＋ 新增一条经验</button>
+  </div>
+  <div class="drawer-f">
+    <button class="btn primary" id="btnSaveLessons">保存修改</button>
+    <button class="btn danger-ghost" id="btnClearLessons">清空经验本</button>
+    <span class="status-line" id="drawerMsg" style="margin-left:auto;max-width:170px"></span>
+  </div>
+</aside>
+
+<!-- Socket.IO 客户端可选: 加载失败时前端自动降级为 /api/state 轮询 -->
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const fmtMs = ms => ms == null ? "—" : (ms >= 1000 ? (ms/1000).toFixed(2) + "s" : ms + "ms");
+  const pct = v => (v == null ? "—" : (Number(v) * 100).toFixed(2) + "%");
+
+  let state = null;
+  let drawerOpen = false;
+  let drawerDirty = false;
+  let lessonsDraft = [];
+  let currentStream = "overlay";
+  let lastStepCount = -1;
+  let lastTaskRunning = false;
+
+  // ── HTTP 指令封装 ────────────────────────────────────────────────
+  async function post(url, body){
+    try{
+      const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body || {})});
+      return await r.json();
+    }catch(e){ return {ok:false, error:String(e)}; }
+  }
+  async function refresh(){
+    try{
+      const r = await fetch("/api/state", {cache:"no-store"});
+      if(r.ok){ state = await r.json(); render(); }
+    }catch(e){}
+  }
+
+  // ── 渲染 ─────────────────────────────────────────────────────────
+  function render(){
+    if(!state) return;
+    renderTop(); renderJoints(); renderTimeline(); renderDrawerState();
+  }
+
+  function renderTop(){
+    const vlm = state.vlm || {};
+    const model = (vlm.model || "—") + (vlm.vision_model && vlm.vision_model !== vlm.model ? " / " + vlm.vision_model : "");
+    $("chipModel").textContent = "🧠 " + model;
+    $("chipModel").title = (vlm.provider || "") + " @ " + (vlm.base_url || "") + (vlm.error ? (" · " + vlm.error) : "");
+    $("chipModel").className = "chip " + (vlm.provider === "none" ? "err" : "ok");
+
+    const hw = state.hardware || {};
+    $("chipSerial").textContent = hw.simulated ? "🔌 模拟模式" : (hw.connected ? "🔌 " + hw.port + " 已连接" : "🔌 串口未连接");
+    $("chipSerial").title = hw.last_error || (state.serial_log || []).slice(-6).join("\n");
+    $("chipSerial").className = "chip " + (hw.simulated ? "warn" : (hw.connected ? "ok" : "err"));
+    $("chipJointMode").textContent = hw.safe_step ? "逐关节步进: 开" : "逐关节步进: 关";
+    $("chipJointMode").className = "mini-chip " + (hw.safe_step ? "ok" : "warn");
+
+    const latched = !!state.estop_latched;
+    $("chipEstop").textContent = latched ? "🛑 急停锁存中" : "🛡 安全闸门生效";
+    $("chipEstop").className = "chip " + (latched ? "err" : "ok");
+
+    // 模式
+    document.querySelectorAll("#modeSeg button").forEach(b => {
+      b.classList.toggle("on", b.dataset.mode === state.mode);
+      b.disabled = !!state.running;
+    });
+
+    // 视频稳定角标
+    const badge = $("stabilityBadge");
+    if(latched){
+      badge.innerHTML = '<span class="dot err"></span><span>E-STOP · 已急停回零</span>';
+    }else if(state.running){
+      badge.innerHTML = '<span class="dot warn"></span><span>MOVING · 闭环运行中</span>';
+    }else{
+      badge.innerHTML = '<span class="dot ok"></span><span>STABLE · 已静止可采样</span>';
+    }
+
+    // 底栏
+    $("btnStart").disabled = !!state.running || latched;
+    $("btnStop").disabled = !state.running;
+    $("btnStart").textContent = state.running ? "… 运行中" : "▶ 开始任务";
+    $("maxSteps").disabled = !!state.running;
+    $("taskInput").disabled = !!state.running;
+    const sl = $("statusLine");
+    sl.textContent = state.status_text || "";
+    sl.className = "status-line " + (latched ? "bad" : (state.running ? "warn" : (state.result && state.result.success ? "ok" : "")));
+    $("btnHome").disabled = false;
+    $("reflCount").textContent = (state.reflections && state.reflections.count) || 0;
+    $("timelineSub").textContent = state.running
+      ? ("运行中 · 第 " + state.step + "/" + state.max_steps + " 步 · " + (state.mode === "step" ? "单步审批" : "全自动"))
+      : (state.steps && state.steps.length ? ("共 " + state.steps.length + " 条记录") : "等待任务");
+  }
+
+  function jointMeta(joint, cfg){
+    const limits = {base:[0,180], left:[0,180], right:[0,180], claw:[0,90]}[joint];
+    const soft = (state.safety && state.safety.soft_limits && state.safety.soft_limits[joint]) || limits;
+    return {min: limits[0], max: limits[1], softMin: soft[0], softMax: soft[1]};
+  }
+
+  function marginColor(joint, val){
+    const m = jointMeta(joint);
+    const span = Math.max(1, m.max - m.min);
+    const margin = Math.min(val - m.softMin, m.softMax - val) / (span / 2);
+    if(margin < 0.12) return ["#ff4d5e", "低"];
+    if(margin < 0.30) return ["#ffb454", "中"];
+    return ["#3ddc97", "高"];
+  }
+
+  function renderJoints(){
+    const box = $("jointsBody");
+    const joints = state.joints || {};
+    const busy = !!state.running;
+    const names = {base:["底座","BASE"], left:["左臂","LEFT"], right:["右臂","RIGHT"], claw:["夹爪","CLAW"]};
+    let html = "";
+    ["base","left","right","claw"].forEach(j => {
+      const val = Number(joints[j] == null ? 0 : joints[j]);
+      const m = jointMeta(j);
+      const span = m.max - m.min;
+      const pos = Math.max(0, Math.min(100, (val - m.min) / span * 100));
+      const s0 = Math.max(0, Math.min(100, (m.softMin - m.min) / span * 100));
+      const s1 = Math.max(0, Math.min(100, (m.softMax - m.min) / span * 100));
+      const [col, lvl] = marginColor(j, val);
+      let ctrls;
+      if(j === "claw"){
+        ctrls = `<button class="jbtn" data-grip="open" ${busy ? "disabled" : ""}>张开</button>
+                 <button class="jbtn" data-grip="close" ${busy ? "disabled" : ""}>闭合</button>`;
+      }else{
+        ctrls = [-15,-5,5,15].map(d =>
+          `<button class="jbtn" data-jog="${j}" data-delta="${d}" ${(busy || state.estop_latched) ? "disabled" : ""}>${d > 0 ? "+" + d : d}</button>`
+        ).join("");
+      }
+      html += `<div class="joint-row">
+        <div class="joint-name">${names[j][0]}<small>${names[j][1]}</small></div>
+        <div class="bar" title="软限位 ${m.softMin}°–${m.softMax}° · 余量${lvl}">
+          <div class="safe" style="left:${s0}%;width:${Math.max(0, s1 - s0)}%"></div>
+          <div class="fill" style="width:${pos}%;background:${col}"></div>
+          <div class="marker" style="left:calc(${pos}% - 1.5px)"></div>
+        </div>
+        <div class="joint-val" style="color:${col}">${val}°</div>
+        <div class="joint-ctrls">${ctrls}</div>
+      </div>`;
+    });
+    html += `<div class="footline">
+      <span class="mini-chip">单步截断 ≤ ${(state.config && state.config.max_step_deg) || 15}°</span>
+      <span class="mini-chip">稳定门控 ${(state.safety && state.safety.settle_ms) || 450}ms</span>
+      <span class="mini-chip">桌面防撞 ${(state.safety && state.safety.table_clearance_mm) || 30}mm</span>
+      <span class="mini-chip">软限位: base ${m_str("base")} · left ${m_str("left")} · right ${m_str("right")}</span>
+    </div>`;
+    box.innerHTML = html;
+
+    box.querySelectorAll("[data-jog]").forEach(b => b.addEventListener("click", async () => {
+      b.disabled = true;
+      await post("/api/manual/jog", {joint: b.dataset.jog, delta: Number(b.dataset.delta)});
+      await refresh();
+    }));
+    box.querySelectorAll("[data-grip]").forEach(b => b.addEventListener("click", async () => {
+      b.disabled = true;
+      await post("/api/manual/gripper", {state: b.dataset.grip});
+      await refresh();
+    }));
+  }
+  function m_str(j){
+    const m = jointMeta(j);
+    return m.softMin + "–" + m.softMax + "°";
+  }
+
+  function argStr(tool, args){
+    if(!args) return "";
+    return Object.keys(args).map(k => k + "=" + (typeof args[k] === "number" ? (args[k] > 0 && (k === "delta_deg" || k === "delta") ? "+" : "") + args[k] : args[k])).join(", ");
+  }
+
+  function receiptCard(r){
+    if(!r) return "";
+    const st = r.status || "unknown";
+    let cls = "ok", label = st;
+    if(["clamped","stalled"].includes(st) || r.clamped) { cls = "warn"; }
+    if(["blocked","error","estop","interrupted_by_estop","rejected","aborted"].includes(st)) { cls = "bad"; }
+    let chips = "";
+    chips += `<span class="badge ${cls}">${esc(label)}</span>`;
+    if(r.clamped) chips += `<span class="badge warn">clamped</span>`;
+    if(r.blocked) chips += `<span class="badge bad">blocked</span>`;
+    if(r.stalled) chips += `<span class="badge bad">stalled · 疑似卡死</span>`;
+    if(r.frame_diff != null) chips += `<span class="badge">画面变化 ${pct(r.frame_diff)}</span>`;
+    if(r.duration_ms != null) chips += `<span class="badge">动作 ${fmtMs(r.duration_ms)}</span>`;
+    if(r.reasons && r.reasons.length){
+      r.reasons.forEach(x => { chips += `<span class="badge warn" title="${esc(x)}">${esc(String(x).slice(0, 46))}</span>`; });
+    }
+    if(r.message) chips += `<div class="sys-msg" style="margin-top:2px">${esc(r.message)}</div>`;
+    return `<div class="card-foot">${chips}</div>`;
+  }
+
+  function actionLine(entry){
+    const req = entry.requested || {};
+    const r = entry.receipt;
+    let html = `<div class="action-line"><div class="req">REQUEST ▸ ${esc(req.tool || "?")}(${esc(argStr(req.tool, req.arguments))})</div>`;
+    if(r){
+      const ex = r.executed && Object.keys(r.executed).length ? JSON.stringify(r.executed) : "";
+      if(r.blocked) html += `<div class="bad">BLOCKED ▸ ${esc((r.reasons || []).join("; ") || r.message || "安全护栏拦截")}</div>`;
+      else if(r.clamped) html += `<div class="warn">EXECUTED ▸ ${esc(r.message || ex)}</div>`;
+      else if(ex) html += `<div class="exec">EXECUTED ▸ ${esc(r.message || ex)}</div>`;
+      else html += `<div class="exec">RECEIPT ▸ ${esc(r.message || r.status || "")}</div>`;
+    }
+    html += `</div>`;
+    return html;
+  }
+
+  function decisionBlock(d){
+    if(!d) return "";
+    return `<div class="kv">
+      <div class="k">观察</div><div class="v">${esc(d.observation || "—")}</div>
+      <div class="k">验证</div><div class="v">${esc(d.verification || "—")}</div>
+      <div class="k">策略</div><div class="v">${esc(d.strategy || "—")}</div>
+    </div>`;
+  }
+
+  function metaRight(entry){
+    const d = entry.decision || {};
+    const u = d.usage || {};
+    const parts = [];
+    if(d.latency_ms != null) parts.push(fmtMs(d.latency_ms));
+    if(u.total_tokens) parts.push(u.total_tokens + " tok");
+    if(entry.timestamp) parts.push(entry.timestamp);
+    return parts.join(" · ");
+  }
+
+  function renderTimeline(){
+    const box = $("timeline");
+    const steps = state.steps || [];
+    const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
+    let html = "";
+
+    if(!steps.length && !state.awaiting_approval){
+      html = `<div class="empty">
+        还没有轨迹。<br>
+        在下方输入自然语言任务并点击「开始任务」；<br>
+        或在左侧关节面板用 <code>±5 / ±15</code> 手动微调验证安全底座（第一阶段）。<br>
+        <span style="color:#4a5a6c">单步审批模式下，每一步都会先在这里预览，批准后机械臂才会动作。</span>
+      </div>`;
+    }
+
+    steps.forEach(e => {
+      if(e.kind === "system"){
+        const r = e.receipt || {};
+        html += `<div class="card system">
+          <div class="card-head"><span class="sys-title">${esc(e.title || "系统事件")}</span>
+            <span class="card-meta">${esc(e.timestamp || "")}</span></div>
+          <div class="sys-msg">${esc(r.message || "")}</div>
+        </div>`;
+        return;
+      }
+      if(e.kind === "manual"){
+        html += `<div class="card">
+          <div class="card-head"><span class="step-tag">MANUAL</span>
+            <span class="pill ${esc(e.status || "")}">${esc(e.status || "")}</span>
+            <span class="card-meta">${esc(e.timestamp || "")}</span></div>
+          ${actionLine(e)}
+          ${receiptCard(e.receipt)}
+        </div>`;
+        return;
+      }
+      // step card
+      const d = e.decision || {};
+      const cls = e.status === "rejected" ? "card rejected" : "card";
+      html += `<div class="${cls}">
+        <div class="card-head">
+          <span class="step-tag">STEP ${esc(e.step)}</span>
+          <span class="pill ${esc(e.status || "pending")}">${esc(e.status || "pending")}</span>
+          <span class="card-meta">${esc(metaRight(e))}</span>
+        </div>
+        ${decisionBlock(d)}
+        ${actionLine(e)}
+        ${e.receipt ? receiptCard(e.receipt) : ""}
+      </div>`;
+    });
+
+    // 待审批卡片
+    if(state.awaiting_approval && state.pending){
+      const p = state.pending;
+      const d = p.decision || {};
+      const plan = p.plan || {};
+      const blocked = !!plan.blocked;
+      html += `<div class="card pending">
+        <div class="card-head">
+          <span class="step-tag">STEP ${esc(p.step)}</span>
+          <span class="pill awaiting_approval">等待人工批准</span>
+          <span class="card-meta">${esc(metaRight(p))}</span>
+        </div>
+        ${decisionBlock(d)}
+        <div class="action-line">
+          <div class="req">PROPOSE ▸ ${esc(p.requested ? p.requested.tool : d.tool)}(${esc(argStr(d.tool, d.arguments || {}))})</div>
+          <div class="${blocked ? "bad" : (plan.clamped ? "warn" : "exec")}">${blocked ? "SAFETY GATE ▸ 将被拦截: " : "SAFETY GATE ▸ 将执行: "}${esc((plan.reasons && plan.reasons.length ? plan.reasons.join("; ") + " — " : "") + (plan.preview || ""))}</div>
+        </div>
+        <div class="approval-row">
+          <button class="btn ok" id="btnApprove">✓ 批准执行</button>
+          <button class="btn danger-ghost" id="btnReject">✕ 拒绝并重规划</button>
+        </div>
+      </div>`;
+    }
+
+    box.innerHTML = html;
+    if($("btnApprove")) $("btnApprove").addEventListener("click", async () => {
+      $("btnApprove").disabled = true; $("btnReject").disabled = true;
+      await post("/api/step/approve", {approved: true}); await refresh();
+    });
+    if($("btnReject")) $("btnReject").addEventListener("click", async () => {
+      $("btnApprove").disabled = true; $("btnReject").disabled = true;
+      await post("/api/step/approve", {approved: false}); await refresh();
+    });
+
+    if(nearBottom || steps.length !== lastStepCount || !!state.awaiting_approval){
+      box.scrollTop = box.scrollHeight;
+    }
+    lastStepCount = steps.length;
+  }
+
+  // ── 经验本抽屉 ───────────────────────────────────────────────────
+  function renderDrawerState(){
+    const refl = state.reflections || {};
+    $("reflCount").textContent = refl.count || 0;
+    if(refl.path) $("drawerPath").textContent = refl.path + " · 共 " + (refl.lessons || []).length + " 条 · 最多保留 " + ((state.config && 30) || 30) + " 条";
+    if(drawerOpen && !drawerDirty){
+      lessonsDraft = (refl.lessons || []).map(x => ({id:x.id, text:x.text, meta:(x.created_at || "") + (x.source_task ? " · " + x.source_task : "")}));
+      paintLessons();
+    }
+  }
+  function paintLessons(){
+    const box = $("lessonsBox");
+    if(!lessonsDraft.length){
+      box.innerHTML = `<div class="empty" style="padding:14px">经验本为空 — 任务结束后会自动沉淀，或点击下方「新增一条经验」。</div>`;
+      return;
+    }
+    box.innerHTML = lessonsDraft.map((l, i) => `
+      <div>
+        <div class="lesson-row">
+          <textarea data-i="${i}" placeholder="例：底座向左存在约 5° 虚位，向左微调时需多给 5°">${esc(l.text)}</textarea>
+          <button class="lesson-del" data-del="${i}" title="删除这条">删除</button>
+        </div>
+        ${l.meta ? `<div class="lesson-meta">${esc(l.meta)}</div>` : ""}
+      </div>`).join("");
+    box.querySelectorAll("textarea").forEach(t => t.addEventListener("input", () => {
+      lessonsDraft[Number(t.dataset.i)].text = t.value; drawerDirty = true;
+    }));
+    box.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
+      lessonsDraft.splice(Number(b.dataset.del), 1); drawerDirty = true; paintLessons();
+    }));
+  }
+  function openDrawer(){
+    drawerOpen = true; drawerDirty = false;
+    $("drawer").classList.add("open"); $("drawerBackdrop").classList.add("open");
+    lessonsDraft = ((state.reflections || {}).lessons || []).map(x => ({id:x.id, text:x.text, meta:(x.created_at || "") + (x.source_task ? " · " + x.source_task : "")}));
+    paintLessons();
+  }
+  function closeDrawer(){
+    drawerOpen = false; drawerDirty = false;
+    $("drawer").classList.remove("open"); $("drawerBackdrop").classList.remove("open");
+  }
+
+  // ── 事件绑定 ─────────────────────────────────────────────────────
+  $("modeSeg").addEventListener("click", async ev => {
+    const b = ev.target.closest("button[data-mode]"); if(!b || b.disabled) return;
+    await post("/api/mode", {mode: b.dataset.mode}); await refresh();
+  });
+
+  $("streamSeg").addEventListener("click", ev => {
+    const b = ev.target.closest("button[data-stream]"); if(!b) return;
+    currentStream = b.dataset.stream;
+    document.querySelectorAll("#streamSeg button").forEach(x => x.classList.toggle("on", x === b));
+    $("stream").src = "/video/" + currentStream + "?t=" + Date.now();
+  });
+
+  $("btnEstop").addEventListener("click", async () => {
+    $("btnEstop").disabled = true;
+    await post("/api/estop", {}); await refresh();
+    setTimeout(() => { $("btnEstop").disabled = false; }, 500);
+  });
+  $("btnHome").addEventListener("click", async () => {
+    $("btnHome").disabled = true; $("btnHome").textContent = "⌂ 回零中…";
+    await post("/api/home", {}); await refresh();
+    $("btnHome").disabled = false; $("btnHome").textContent = "⌂ HOME";
+  });
+
+  $("btnStart").addEventListener("click", async () => {
+    const task = $("taskInput").value.trim();
+    if(!task) { $("taskInput").focus(); return; }
+    const maxSteps = Number($("maxSteps").value || 8);
+    $("btnStart").disabled = true;
+    const r = await post("/api/task/start", {task: task, max_steps: maxSteps, mode: state ? state.mode : "step"});
+    if(r && r.ok === false && r.error){ $("statusLine").textContent = r.error; $("statusLine").className = "status-line bad"; }
+    await refresh();
+  });
+  $("btnStop").addEventListener("click", async () => {
+    await post("/api/task/stop", {}); await refresh();
+  });
+  $("btnExport").addEventListener("click", () => { window.location = "/api/export"; });
+
+  $("btnDrawer").addEventListener("click", openDrawer);
+  $("btnDrawerClose").addEventListener("click", closeDrawer);
+  $("drawerBackdrop").addEventListener("click", closeDrawer);
+  $("btnAddLesson").addEventListener("click", () => {
+    lessonsDraft.push({id:"", text:"", meta:"（新增 · 保存后生效）"}); drawerDirty = true; paintLessons();
+  });
+  $("btnSaveLessons").addEventListener("click", async () => {
+    const lessons = lessonsDraft.map(l => ({id: l.id || undefined, text: (l.text || "").trim()})).filter(l => l.text);
+    await post("/api/reflections", {lessons: lessons});
+    drawerDirty = false; $("drawerMsg").textContent = "已保存 ✓"; $("drawerMsg").className = "status-line ok";
+    await refresh();
+    setTimeout(() => { $("drawerMsg").textContent = ""; }, 1800);
+  });
+  $("btnClearLessons").addEventListener("click", async () => {
+    if(!confirm("确定清空物理反思经验本？此操作不可撤销。")) return;
+    await post("/api/reflections/clear", {});
+    lessonsDraft = []; drawerDirty = false; paintLessons(); await refresh();
+  });
+
+  // ── 实时更新: SocketIO 优先, 轮询兜底 ─────────────────────────────
+  function connect(){
+    try{
+      if(typeof io === "function"){
+        const s = io({transports:["websocket","polling"]});
+        s.on("rua_state", st => { state = st; render(); });
+        s.on("connect_error", () => {});
+      }
+    }catch(e){}
+  }
+  connect();
+  refresh();
+  setInterval(refresh, 1500);
+})();
+</script>
+</body>
+</html>

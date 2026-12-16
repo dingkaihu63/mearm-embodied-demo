@@ -1,0 +1,20 @@
+# RUA 极简研究原型依赖 — 仅 4 类核心包 (Flask/SocketIO, OpenCV, PySerial, OpenAI SDK)
+# 安装: pip install -r requirements-rua.txt
+# Python 3.10+ (与 main.ino 固件 / 现有经典版环境一致)
+
+# Web 控制台 + 实时推送
+flask>=3.0.0
+flask-socketio>=5.3.0
+
+# 摄像头采集 + 视觉提示叠加 (会自带安装 numpy)
+opencv-python>=4.8.0
+
+# Arduino 串口 (未接硬件时自动降级为模拟模式, 但仍建议安装)
+pyserial>=3.5
+
+# 单一 OpenAI 兼容多模态模型客户端 (本地 Ollama / DeepSeek / Kimi 通用)
+openai>=1.0.0
+
+# 可选: SmolVLA 底层技能策略 (System 1) 需要 LeRobot; 极简版默认不启用,
+# 且建议在 Linux/WSL2 + Python 3.10/3.11 环境下单独安装, 不与本文件混装.
+# lerobot[smolvla]  (仅在自采 MeArm 数据并微调后作为技能插件时使用)

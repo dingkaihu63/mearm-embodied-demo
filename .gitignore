@@ -19,6 +19,8 @@ vosk-model-*.zip
 
 # 用户数据
 memory/interactions.json
+memory/rua_reflections.json
+memory/rua_reflections.json.tmp
 
 # IDE
 .vscode/
